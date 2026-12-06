@@ -2,6 +2,7 @@ package errors
 
 import (
 	"errors"
+	"log"
 	"net/http"
 
 	"ms-vehitrack/domain/entities"
@@ -80,6 +81,7 @@ func Map(err error) AppError {
 	case errors.Is(err, ports.ErrTrafficCacheFailed):
 		return New(http.StatusBadGateway, "traffic-cache-failed", "Failed to cache traffic")
 	default:
+		log.Printf("[ERROR_MAP] unmapped error: %v", err)
 		return New(http.StatusInternalServerError, "internal-server-error", "Internal Error")
 	}
 }

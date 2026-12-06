@@ -223,11 +223,11 @@ BEGIN
     RETURNING vehicle_id INTO v_vehicle_id;
     GET DIAGNOSTICS v_count = ROW_COUNT;
 
-    p_result := jsonb_build_object(
+    p_result := jsonb_strip_nulls(jsonb_build_object(
         'driver_id', p_driver_id,
         'vehicle_id', v_vehicle_id,
         'unassigned', v_count > 0
-    );
+    ));
 END;
 $$;
 
@@ -582,6 +582,19 @@ GRANT EXECUTE ON PROCEDURE business.prc_unassign_enterprise_driver_vehicle(uuid,
 GRANT EXECUTE ON FUNCTION business.fnc_list_enterprise_vehicles(uuid, uuid, uuid, text, integer, text, integer, integer) TO postgres;
 GRANT EXECUTE ON PROCEDURE business.prc_upsert_enterprise_vehicle(uuid, uuid, uuid, jsonb, jsonb) TO postgres;
 GRANT EXECUTE ON FUNCTION business.fnc_get_assignment_candidates(uuid, uuid, uuid, uuid) TO postgres;
+
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'vehitrack_app') THEN
+        GRANT EXECUTE ON FUNCTION business.fnc_resolve_vehicle_location(uuid, uuid) TO vehitrack_app;
+        GRANT EXECUTE ON PROCEDURE business.prc_assign_enterprise_driver_vehicle(uuid, uuid, uuid, uuid, uuid, jsonb) TO vehitrack_app;
+        GRANT EXECUTE ON PROCEDURE business.prc_unassign_enterprise_driver_vehicle(uuid, uuid, uuid, uuid, jsonb) TO vehitrack_app;
+        GRANT EXECUTE ON FUNCTION business.fnc_list_enterprise_vehicles(uuid, uuid, uuid, text, integer, text, integer, integer) TO vehitrack_app;
+        GRANT EXECUTE ON PROCEDURE business.prc_upsert_enterprise_vehicle(uuid, uuid, uuid, jsonb, jsonb) TO vehitrack_app;
+        GRANT EXECUTE ON FUNCTION business.fnc_get_assignment_candidates(uuid, uuid, uuid, uuid) TO vehitrack_app;
+    END IF;
+END;
+$$;
 
 DO $$
 BEGIN

@@ -80,12 +80,12 @@ type EnterpriseVehicleLocationInput struct {
 }
 
 type EnterpriseDriverVehicleAssignment struct {
-	ID               string     `json:"id,omitempty"`
-	DriverID         string     `json:"driver_id"`
-	VehicleID        string     `json:"vehicle_id,omitempty"`
-	AlreadyAssigned  bool       `json:"already_assigned,omitempty"`
-	AssignedAt       *time.Time `json:"assigned_at,omitempty"`
-	Unassigned       bool       `json:"unassigned,omitempty"`
+	ID              string     `json:"id,omitempty"`
+	DriverID        string     `json:"driver_id"`
+	VehicleID       *string    `json:"vehicle_id,omitempty"`
+	AlreadyAssigned bool       `json:"already_assigned,omitempty"`
+	AssignedAt      *time.Time `json:"assigned_at,omitempty"`
+	Unassigned      bool       `json:"unassigned,omitempty"`
 }
 
 type EnterpriseVehicleFilter struct {
