@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "0d6b8fa6-83e0-4fe0-b218-303fb07b701a",
     "name": "VehiTrack API v2",
-    "description": "Colección para endpoints v2 implementados de autenticación, rutas, operaciones empresariales, recorridos, CORS y App Driver. Importa un entorno y configura credenciales empresariales antes de iniciar sesión. El login guarda automáticamente data.access_token en token.\n\nFlota (026): POST/PUT /enterprise/vehicles acepta ubicacion opcional {lat,lon,accuracy_m?,recorded_at?}. PUT/DELETE /enterprise/drivers/:id/vehicle asigna/desasigna el vehículo activo del conductor (un conductor no puede tener dos activos).",
+    "description": "Colección para endpoints v2 implementados de autenticación, rutas, operaciones empresariales, recorridos, CORS y App Driver. Importa un entorno y configura credenciales empresariales antes de iniciar sesión. El login guarda automáticamente data.access_token en token.\n\nFlota (026/027): POST/PUT /enterprise/vehicles acepta ubicacion opcional. PUT/DELETE /enterprise/drivers/:id/vehicle asigna/desasigna el vehículo activo. Recommendations solo lista parejas activas de driver_vehicle (no cruce vehículo×conductor).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
