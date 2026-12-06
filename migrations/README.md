@@ -41,6 +41,7 @@ psql "$POSTGRES_DSN" -f migrations/023_business_auth_password_reset.sql
 psql "$POSTGRES_DSN" -f migrations/024_driver_app_device_link.sql
 psql "$POSTGRES_DSN" -f migrations/025_enterprise_trip_listing.sql
 psql "$POSTGRES_DSN" -f migrations/026_driver_vehicle_unique_and_vehicle_location.sql
+psql "$POSTGRES_DSN" -f migrations/027_assignment_candidates_driver_vehicle.sql
 ```
 
 La `014` entrega los candidatos de asignación con datos del vehículo, conductor, ubicación y
@@ -88,6 +89,9 @@ previa + índice único parcial), agrega `business.vehicle_location`, acepta `ub
 `POST/PUT /enterprise/vehicles` (escribe la tabla y, si hay device activo, la última telemetría) y
 resuelve ubicación en listados/candidatos como telemetría primero y `vehicle_location` de respaldo.
 También expone `PUT/DELETE /enterprise/drivers/:id/vehicle` para asignar/desasignar.
+
+La `027` hace que `fnc_get_assignment_candidates` (y por tanto recommendations) use solo
+parejas activas de `business.driver_vehicle` en lugar del `CROSS JOIN` vehículo×conductor.
 
 La `021` agrega `POST /api/v2/drivers/me/telemetry`, autenticado con JWT de conductor y `X-Device-Id`,
 con el mismo body de batch que v1. En su primera versión validaba el vínculo del dispositivo del
