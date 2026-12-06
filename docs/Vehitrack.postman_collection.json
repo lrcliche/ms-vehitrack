@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "0d6b8fa6-83e0-4fe0-b218-303fb07b701a",
     "name": "VehiTrack API v2",
-    "description": "Colección para endpoints v2 implementados de autenticación, rutas, operaciones empresariales, recorridos, CORS y App Driver. Importa un entorno y configura credenciales empresariales antes de iniciar sesión. El login guarda automáticamente data.access_token en token.",
+    "description": "Colección para endpoints v2 implementados de autenticación, rutas, operaciones empresariales, recorridos, CORS y App Driver. Importa un entorno y configura credenciales empresariales antes de iniciar sesión. El login guarda automáticamente data.access_token en token.\n\nFlota (026): POST/PUT /enterprise/vehicles acepta ubicacion opcional {lat,lon,accuracy_m?,recorded_at?}. PUT/DELETE /enterprise/drivers/:id/vehicle asigna/desasigna el vehículo activo del conductor (un conductor no puede tener dos activos).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -311,7 +311,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"placa\": \"ABC-123\",\n  \"tipo\": \"Van\",\n  \"marca\": \"{{vehicleBrand}}\",\n  \"modelo\": \"{{vehicleModel}}\",\n  \"anio_modelo\": 2024,\n  \"capacidad_pasajeros\": 15,\n  \"rendimiento_km_gal\": 32.5,\n  \"costo_por_km\": 850,\n  \"costo_despacho\": 45000,\n  \"estado\": \"disponible\"\n}",
+              "raw": "{\n  \"placa\": \"ABC-123\",\n  \"tipo\": \"Van\",\n  \"marca\": \"{{vehicleBrand}}\",\n  \"modelo\": \"{{vehicleModel}}\",\n  \"anio_modelo\": 2024,\n  \"capacidad_pasajeros\": 15,\n  \"rendimiento_km_gal\": 32.5,\n  \"costo_por_km\": 850,\n  \"costo_despacho\": 45000,\n  \"estado\": \"disponible\",\n  \"ubicacion\": {\n    \"lat\": 4.710989,\n    \"lon\": -74.072092,\n    \"accuracy_m\": 25,\n    \"recorded_at\": \"2026-12-05T20:00:00Z\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -320,7 +320,7 @@
             }
           },
           "response": [],
-          "description": "Guarda el id devuelto en vehicleId.",
+          "description": "Guarda el id devuelto en vehicleId. ubicacion es opcional: se persiste en vehicle_location y, si el vehículo tiene device activo, también como última telemetría. La respuesta incluye ubicacion resuelta (telemetría primero, si no manual).",
           "event": [
             {
               "listen": "test",
@@ -381,7 +381,8 @@
               ]
             }
           },
-          "response": []
+          "response": [],
+          "description": "Cada elemento puede incluir ubicacion {lat,lon,accuracy_m,recorded_at,fuente} resuelta: telemetria | manual."
         },
         {
           "name": "Actualizar vehículo",
@@ -408,7 +409,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"placa\": \"ABC-123\",\n  \"tipo\": \"Van\",\n  \"marca\": \"{{vehicleBrand}}\",\n  \"modelo\": \"{{vehicleModel}}\",\n  \"anio_modelo\": 2024,\n  \"capacidad_pasajeros\": 15,\n  \"rendimiento_km_gal\": 32.5,\n  \"costo_por_km\": 850,\n  \"costo_despacho\": 45000,\n  \"estado\": \"disponible\"\n}",
+              "raw": "{\n  \"placa\": \"ABC-123\",\n  \"tipo\": \"Van\",\n  \"marca\": \"{{vehicleBrand}}\",\n  \"modelo\": \"{{vehicleModel}}\",\n  \"anio_modelo\": 2024,\n  \"capacidad_pasajeros\": 15,\n  \"rendimiento_km_gal\": 32.5,\n  \"costo_por_km\": 850,\n  \"costo_despacho\": 45000,\n  \"estado\": \"disponible\",\n  \"ubicacion\": {\n    \"lat\": 4.653332,\n    \"lon\": -74.083652,\n    \"accuracy_m\": 15,\n    \"recorded_at\": \"2026-12-05T20:15:00Z\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -416,7 +417,8 @@
               }
             }
           },
-          "response": []
+          "response": [],
+          "description": "Si se envía ubicacion, actualiza vehicle_location y la última telemetría del device activo (si existe). Omitir ubicacion deja la ubicación sin cambios."
         },
         {
           "name": "Cambiar estado del vehículo",
@@ -622,6 +624,66 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Asignar vehículo al conductor",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/enterprise/drivers/{{driverId}}/vehicle",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "enterprise",
+                "drivers",
+                "{{driverId}}",
+                "vehicle"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehiculo_id\": \"{{vehicleId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "description": "Asigna el vehículo activo del conductor. Un conductor no puede tener dos vehículos activos: si ya tiene otro, responde conflicto (VT076). Si ya está asignado al mismo, already_assigned=true."
+        },
+        {
+          "name": "Desasignar vehículo del conductor",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/enterprise/drivers/{{driverId}}/vehicle",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "enterprise",
+                "drivers",
+                "{{driverId}}",
+                "vehicle"
+              ]
+            }
+          },
+          "response": [],
+          "description": "Cierra la asignación activa en business.driver_vehicle (unassigned_at). Sin body."
         }
       ]
     },

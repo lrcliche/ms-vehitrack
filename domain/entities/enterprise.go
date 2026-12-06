@@ -33,19 +33,28 @@ type EnterprisePage[T any] struct {
 	Limit int `json:"limite"`
 }
 
+type EnterpriseVehicleLocation struct {
+	Lat        float64   `json:"lat"`
+	Lon        float64   `json:"lon"`
+	AccuracyM  *float64  `json:"accuracy_m,omitempty"`
+	RecordedAt time.Time `json:"recorded_at"`
+	Source     string    `json:"fuente,omitempty"`
+}
+
 type EnterpriseVehicle struct {
-	ID                     string    `json:"id"`
-	Plate                  string    `json:"placa"`
-	Type                   string    `json:"tipo"`
-	Brand                  *string   `json:"marca,omitempty"`
-	Model                  *string   `json:"modelo,omitempty"`
-	ModelYear              *int      `json:"anio_modelo,omitempty"`
-	PassengerCapacity      int       `json:"capacidad_pasajeros"`
-	FuelEfficiencyKMPerGal *float64  `json:"rendimiento_km_gal,omitempty"`
-	CostPerKMCOP           float64   `json:"costo_por_km"`
-	DispatchCostCOP        float64   `json:"costo_despacho"`
-	Status                 string    `json:"estado"`
-	CreatedAt              time.Time `json:"fecha_creacion"`
+	ID                     string                     `json:"id"`
+	Plate                  string                     `json:"placa"`
+	Type                   string                     `json:"tipo"`
+	Brand                  *string                    `json:"marca,omitempty"`
+	Model                  *string                    `json:"modelo,omitempty"`
+	ModelYear              *int                       `json:"anio_modelo,omitempty"`
+	PassengerCapacity      int                        `json:"capacidad_pasajeros"`
+	FuelEfficiencyKMPerGal *float64                   `json:"rendimiento_km_gal,omitempty"`
+	CostPerKMCOP           float64                    `json:"costo_por_km"`
+	DispatchCostCOP        float64                    `json:"costo_despacho"`
+	Status                 string                     `json:"estado"`
+	CreatedAt              time.Time                  `json:"fecha_creacion"`
+	Location               *EnterpriseVehicleLocation `json:"ubicacion,omitempty"`
 }
 
 type EnterpriseVehicleCommand struct {
@@ -60,6 +69,23 @@ type EnterpriseVehicleCommand struct {
 	CostPerKMCOP           float64
 	DispatchCostCOP        float64
 	Status                 string
+	Location               *EnterpriseVehicleLocationInput
+}
+
+type EnterpriseVehicleLocationInput struct {
+	Lat        float64
+	Lon        float64
+	AccuracyM  *float64
+	RecordedAt *time.Time
+}
+
+type EnterpriseDriverVehicleAssignment struct {
+	ID               string     `json:"id,omitempty"`
+	DriverID         string     `json:"driver_id"`
+	VehicleID        string     `json:"vehicle_id,omitempty"`
+	AlreadyAssigned  bool       `json:"already_assigned,omitempty"`
+	AssignedAt       *time.Time `json:"assigned_at,omitempty"`
+	Unassigned       bool       `json:"unassigned,omitempty"`
 }
 
 type EnterpriseVehicleFilter struct {

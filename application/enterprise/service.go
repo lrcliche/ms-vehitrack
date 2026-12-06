@@ -32,10 +32,23 @@ func (s *Service) UpsertVehicle(ctx context.Context, tenantID, actorID, tenantUs
 	value.Type = strings.ToLower(strings.TrimSpace(value.Type))
 	if value.Plate == "" || len(value.Plate) > 16 || value.Type == "" || value.PassengerCapacity < 1 || value.CostPerKMCOP < 0 || value.DispatchCostCOP < 0 ||
 		(value.FuelEfficiencyKMPerGal != nil && *value.FuelEfficiencyKMPerGal <= 0) || (value.ModelYear != nil && (*value.ModelYear < 1900 || *value.ModelYear > 2200)) ||
-		!oneOf(value.Status, "disponible", "mantenimiento", "inactivo") || (value.ID != "" && !validID(value.ID)) {
+		!oneOf(value.Status, "disponible", "mantenimiento", "inactivo") || (value.ID != "" && !validID(value.ID)) ||
+		!validVehicleLocation(value.Location) {
 		return nil, entities.ErrEnterpriseInvalid
 	}
 	return s.store.UpsertVehicle(ctx, tenantID, actorID, tenantUserID, value)
+}
+func (s *Service) AssignDriverVehicle(ctx context.Context, tenantID, actorID, tenantUserID, driverID, vehicleID string) (*entities.EnterpriseDriverVehicleAssignment, error) {
+	if !validID(driverID) || !validID(vehicleID) {
+		return nil, entities.ErrEnterpriseInvalid
+	}
+	return s.store.AssignDriverVehicle(ctx, tenantID, actorID, tenantUserID, driverID, vehicleID)
+}
+func (s *Service) UnassignDriverVehicle(ctx context.Context, tenantID, actorID, tenantUserID, driverID string) (*entities.EnterpriseDriverVehicleAssignment, error) {
+	if !validID(driverID) {
+		return nil, entities.ErrEnterpriseInvalid
+	}
+	return s.store.UnassignDriverVehicle(ctx, tenantID, actorID, tenantUserID, driverID)
 }
 func (s *Service) ListVehicles(ctx context.Context, tenantID, actorID, tenantUserID string, filter entities.EnterpriseVehicleFilter) (*entities.EnterprisePage[entities.EnterpriseVehicle], error) {
 	filter.Status = strings.TrimSpace(filter.Status)
@@ -132,6 +145,25 @@ func oneOf(value string, allowed ...string) bool {
 		}
 	}
 	return false
+}
+func validVehicleLocation(loc *entities.EnterpriseVehicleLocationInput) bool {
+	if loc == nil {
+		return true
+	}
+	if loc.Lat < -90 || loc.Lat > 90 || loc.Lon < -180 || loc.Lon > 180 {
+		return false
+	}
+	if loc.AccuracyM != nil && (*loc.AccuracyM < 0 || *loc.AccuracyM > 1000) {
+		return false
+	}
+	if loc.RecordedAt != nil {
+		now := time.Now().UTC()
+		at := loc.RecordedAt.UTC()
+		if at.After(now.Add(5*time.Minute)) || at.Before(now.Add(-24*time.Hour)) {
+			return false
+		}
+	}
+	return true
 }
 func pageDefaults(page, limit *int) {
 	if *page < 1 {

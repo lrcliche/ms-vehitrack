@@ -84,9 +84,15 @@ func (h *EnterpriseOperationsHandler) UpsertVehicle(c *gin.Context) {
 	if status == "" {
 		status = "disponible"
 	}
+	location, err := parseVehicleLocation(req.Location)
+	if err != nil {
+		responses.ErrorFromApp(c, presentationerrors.BadRequest("ubicacion.recorded_at debe ser RFC3339"))
+		return
+	}
 	value, err := svc.UpsertVehicle(c.Request.Context(), claims.TenantID, claims.Subject, claims.TenantUserID, entities.EnterpriseVehicleCommand{
 		ID: id, Plate: req.Plate, Type: req.Type, Brand: req.Brand, Model: req.Model, ModelYear: req.ModelYear, PassengerCapacity: req.PassengerCapacity,
-		FuelEfficiencyKMPerGal: req.FuelEfficiencyKMPerGal, CostPerKMCOP: *req.CostPerKMCOP, DispatchCostCOP: *req.DispatchCostCOP, Status: status})
+		FuelEfficiencyKMPerGal: req.FuelEfficiencyKMPerGal, CostPerKMCOP: *req.CostPerKMCOP, DispatchCostCOP: *req.DispatchCostCOP, Status: status,
+		Location: location})
 	if err != nil {
 		responses.ErrorFromApp(c, presentationerrors.Map(err))
 		return
@@ -136,6 +142,41 @@ func (h *EnterpriseOperationsHandler) UpdateVehicleStatus(c *gin.Context) {
 		return
 	}
 	result, err := svc.UpdateVehicleStatus(c.Request.Context(), claims.TenantID, claims.Subject, claims.TenantUserID, uri.ID, req.Status, req.Reason)
+	if err != nil {
+		responses.ErrorFromApp(c, presentationerrors.Map(err))
+		return
+	}
+	responses.Success(c, http.StatusOK, result)
+}
+func (h *EnterpriseOperationsHandler) AssignDriverVehicle(c *gin.Context) {
+	claims, svc, ok := h.context(c)
+	if !ok {
+		return
+	}
+	var uri dto.EnterpriseIDURI
+	var req dto.EnterpriseDriverVehicleRequest
+	if c.ShouldBindUri(&uri) != nil || c.ShouldBindJSON(&req) != nil {
+		responses.ErrorFromApp(c, presentationerrors.BadRequest("invalid driver vehicle assignment request"))
+		return
+	}
+	result, err := svc.AssignDriverVehicle(c.Request.Context(), claims.TenantID, claims.Subject, claims.TenantUserID, uri.ID, req.VehicleID)
+	if err != nil {
+		responses.ErrorFromApp(c, presentationerrors.Map(err))
+		return
+	}
+	responses.Success(c, http.StatusOK, result)
+}
+func (h *EnterpriseOperationsHandler) UnassignDriverVehicle(c *gin.Context) {
+	claims, svc, ok := h.context(c)
+	if !ok {
+		return
+	}
+	var uri dto.EnterpriseIDURI
+	if c.ShouldBindUri(&uri) != nil {
+		responses.ErrorFromApp(c, presentationerrors.BadRequest("invalid driver id"))
+		return
+	}
+	result, err := svc.UnassignDriverVehicle(c.Request.Context(), claims.TenantID, claims.Subject, claims.TenantUserID, uri.ID)
 	if err != nil {
 		responses.ErrorFromApp(c, presentationerrors.Map(err))
 		return
@@ -397,6 +438,27 @@ func parseOptionalDate(value string) (*time.Time, error) {
 		return nil, err
 	}
 	return &parsed, nil
+}
+func parseVehicleLocation(req *dto.EnterpriseVehicleLocationRequest) (*entities.EnterpriseVehicleLocationInput, error) {
+	if req == nil {
+		return nil, nil
+	}
+	out := &entities.EnterpriseVehicleLocationInput{
+		Lat:       req.Lat,
+		Lon:       req.Lon,
+		AccuracyM: req.AccuracyM,
+	}
+	if req.RecordedAt != nil && strings.TrimSpace(*req.RecordedAt) != "" {
+		parsed, err := time.Parse(time.RFC3339Nano, strings.TrimSpace(*req.RecordedAt))
+		if err != nil {
+			parsed, err = time.Parse(time.RFC3339, strings.TrimSpace(*req.RecordedAt))
+			if err != nil {
+				return nil, err
+			}
+		}
+		out.RecordedAt = &parsed
+	}
+	return out, nil
 }
 func queryInt(c *gin.Context, key string, fallback int) (int, error) {
 	value := c.Query(key)
