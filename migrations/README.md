@@ -42,6 +42,7 @@ psql "$POSTGRES_DSN" -f migrations/024_driver_app_device_link.sql
 psql "$POSTGRES_DSN" -f migrations/025_enterprise_trip_listing.sql
 psql "$POSTGRES_DSN" -f migrations/026_driver_vehicle_unique_and_vehicle_location.sql
 psql "$POSTGRES_DSN" -f migrations/027_assignment_candidates_driver_vehicle.sql
+psql "$POSTGRES_DSN" -f migrations/028_driver_service_start_status.sql
 ```
 
 La `014` entrega los candidatos de asignación con datos del vehículo, conductor, ubicación y
@@ -89,6 +90,9 @@ previa + índice único parcial), agrega `business.vehicle_location`, acepta `ub
 `POST/PUT /enterprise/vehicles` (escribe la tabla y, si hay device activo, la última telemetría) y
 resuelve ubicación en listados/candidatos como telemetría primero y `vehicle_location` de respaldo.
 También expone `PUT/DELETE /enterprise/drivers/:id/vehicle` para asignar/desasignar.
+
+La `028` deja `started_at` en NULL al confirmar asignación (lo marca el conductor con
+`POST .../start`) y prioriza `en_curso` sobre `programado` cuando ya hay inicio real.
 
 La `027` hace que `fnc_get_assignment_candidates` (y por tanto recommendations) use solo
 parejas activas de `business.driver_vehicle` en lugar del `CROSS JOIN` vehículo×conductor.
