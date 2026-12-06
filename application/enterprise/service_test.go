@@ -32,7 +32,8 @@ func (s *stubEnterpriseStore) UpdateVehicleStatus(context.Context, string, strin
 }
 func (s *stubEnterpriseStore) AssignDriverVehicle(_ context.Context, _, _, _, driverID, vehicleID string) (*entities.EnterpriseDriverVehicleAssignment, error) {
 	s.lastAssign = [2]string{driverID, vehicleID}
-	return &entities.EnterpriseDriverVehicleAssignment{DriverID: driverID, VehicleID: vehicleID}, nil
+	vid := vehicleID
+	return &entities.EnterpriseDriverVehicleAssignment{DriverID: driverID, VehicleID: &vid}, nil
 }
 func (s *stubEnterpriseStore) UnassignDriverVehicle(_ context.Context, _, _, _, driverID string) (*entities.EnterpriseDriverVehicleAssignment, error) {
 	s.lastUnassign = driverID

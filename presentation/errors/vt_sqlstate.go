@@ -88,5 +88,13 @@ func MapPgError(err error) (AppError, bool) {
 	if len(pgErr.Code) == 5 && pgErr.Code[:2] == "VT" {
 		return New(http.StatusInternalServerError, "VT_UNMAPPED_"+pgErr.Code, pgErr.Message), true
 	}
+	// Rutina ausente (migración no aplicada) o sin EXECUTE.
+	switch pgErr.Code {
+	case "42883": // undefined_function / undefined_procedure
+		return New(http.StatusServiceUnavailable, "NOT_READY",
+			"rutina de base de datos ausente; aplicar migrations/026_driver_vehicle_unique_and_vehicle_location.sql"), true
+	case "42501": // insufficient_privilege
+		return New(http.StatusForbidden, "FORBIDDEN", pgErr.Message), true
+	}
 	return AppError{}, false
 }

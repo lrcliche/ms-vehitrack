@@ -63,3 +63,11 @@ func TestMapPgError_NonPgErrorIgnored(t *testing.T) {
 		t.Fatal("un SQLSTATE no-VT debe devolver ok=false")
 	}
 }
+
+func TestMapPgError_UndefinedRoutine(t *testing.T) {
+	err := &pgconn.PgError{Code: "42883", Message: "procedure does not exist"}
+	got, ok := MapPgError(err)
+	if !ok || got.Status != http.StatusServiceUnavailable || got.Code != "NOT_READY" {
+		t.Fatalf("42883 = ok=%v (%d,%s), quiero 503 NOT_READY", ok, got.Status, got.Code)
+	}
+}
