@@ -13,7 +13,8 @@ var allowedOrigins = map[string]struct{}{
 }
 
 var allowedMethods = map[string]struct{}{
-	http.MethodGet: {}, http.MethodPost: {}, http.MethodPut: {}, http.MethodPatch: {}, http.MethodOptions: {},
+	http.MethodGet: {}, http.MethodPost: {}, http.MethodPut: {}, http.MethodPatch: {},
+	http.MethodDelete: {}, http.MethodOptions: {},
 }
 
 var allowedHeaders = map[string]struct{}{
@@ -26,7 +27,7 @@ func CORS() gin.HandlerFunc {
 		if _, ok := allowedOrigins[origin]; ok {
 			c.Header("Access-Control-Allow-Origin", origin)
 			c.Header("Vary", "Origin")
-			c.Header("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, OPTIONS")
+			c.Header("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
 			c.Header("Access-Control-Allow-Headers", "Authorization, Content-Type")
 			c.Header("Access-Control-Max-Age", "600")
 		}

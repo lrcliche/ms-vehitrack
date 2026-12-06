@@ -10,17 +10,29 @@ type EnterpriseServiceRequestURI struct {
 	ServiceRequestID string `uri:"serviceRequestID" binding:"required,uuid"`
 }
 
+type EnterpriseVehicleLocationRequest struct {
+	Lat        float64  `json:"lat" binding:"required,min=-90,max=90"`
+	Lon        float64  `json:"lon" binding:"required,min=-180,max=180"`
+	AccuracyM  *float64 `json:"accuracy_m" binding:"omitempty,gte=0,lte=1000"`
+	RecordedAt *string  `json:"recorded_at" binding:"omitempty"`
+}
+
 type EnterpriseVehicleRequest struct {
-	Plate                  string   `json:"placa" binding:"required,max=16"`
-	Type                   string   `json:"tipo" binding:"required,max=80"`
-	Brand                  *string  `json:"marca" binding:"omitempty,max=100"`
-	Model                  *string  `json:"modelo" binding:"omitempty,max=100"`
-	ModelYear              *int     `json:"anio_modelo" binding:"omitempty,min=1900,max=2200"`
-	PassengerCapacity      int      `json:"capacidad_pasajeros" binding:"required,min=1"`
-	FuelEfficiencyKMPerGal *float64 `json:"rendimiento_km_gal" binding:"omitempty,gt=0"`
-	CostPerKMCOP           *float64 `json:"costo_por_km" binding:"required,gte=0"`
-	DispatchCostCOP        *float64 `json:"costo_despacho" binding:"required,gte=0"`
-	Status                 string   `json:"estado" binding:"omitempty,oneof=disponible mantenimiento inactivo"`
+	Plate                  string                           `json:"placa" binding:"required,max=16"`
+	Type                   string                           `json:"tipo" binding:"required,max=80"`
+	Brand                  *string                          `json:"marca" binding:"omitempty,max=100"`
+	Model                  *string                          `json:"modelo" binding:"omitempty,max=100"`
+	ModelYear              *int                             `json:"anio_modelo" binding:"omitempty,min=1900,max=2200"`
+	PassengerCapacity      int                              `json:"capacidad_pasajeros" binding:"required,min=1"`
+	FuelEfficiencyKMPerGal *float64                         `json:"rendimiento_km_gal" binding:"omitempty,gt=0"`
+	CostPerKMCOP           *float64                         `json:"costo_por_km" binding:"required,gte=0"`
+	DispatchCostCOP        *float64                         `json:"costo_despacho" binding:"required,gte=0"`
+	Status                 string                           `json:"estado" binding:"omitempty,oneof=disponible mantenimiento inactivo"`
+	Location               *EnterpriseVehicleLocationRequest `json:"ubicacion" binding:"omitempty"`
+}
+
+type EnterpriseDriverVehicleRequest struct {
+	VehicleID string `json:"vehiculo_id" binding:"required,uuid"`
 }
 type EnterpriseVehicleStatusRequest struct {
 	Status string `json:"estado" binding:"required,oneof=disponible mantenimiento inactivo"`

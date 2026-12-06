@@ -163,6 +163,8 @@ func New(appContainer *container.Container) *gin.Engine {
 		protected.PUT("/enterprise/drivers/:id", enterpriseOperationsHandler.UpsertDriver)
 		protected.GET("/enterprise/drivers", enterpriseOperationsHandler.ListDrivers)
 		protected.PATCH("/enterprise/drivers/:id/availability", enterpriseOperationsHandler.UpdateDriverAvailability)
+		protected.PUT("/enterprise/drivers/:id/vehicle", enterpriseOperationsHandler.AssignDriverVehicle)
+		protected.DELETE("/enterprise/drivers/:id/vehicle", enterpriseOperationsHandler.UnassignDriverVehicle)
 		protected.POST("/enterprise/requests", enterpriseRequestHandler.Create)
 		protected.GET("/enterprise/requests", enterpriseOperationsHandler.ListServiceRequests)
 		protected.PATCH("/enterprise/requests/:serviceRequestID/status", enterpriseOperationsHandler.ChangeServiceRequestStatus)

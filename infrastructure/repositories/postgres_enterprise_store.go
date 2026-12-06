@@ -33,9 +33,22 @@ func (s *PostgresEnterpriseStore) FinancialSummary(ctx context.Context, tenantID
 	return decodeEnterprise[entities.EnterpriseFinancialSummary](raw, "enterprise financial summary")
 }
 func (s *PostgresEnterpriseStore) UpsertVehicle(ctx context.Context, tenantID, actorID, tenantUserID string, value entities.EnterpriseVehicleCommand) (*entities.EnterpriseVehicle, error) {
-	payload, err := json.Marshal(map[string]any{"id": value.ID, "placa": value.Plate, "tipo": value.Type, "marca": value.Brand, "modelo": value.Model,
+	payloadMap := map[string]any{
+		"id": value.ID, "placa": value.Plate, "tipo": value.Type, "marca": value.Brand, "modelo": value.Model,
 		"anio_modelo": value.ModelYear, "capacidad_pasajeros": value.PassengerCapacity, "rendimiento_km_gal": value.FuelEfficiencyKMPerGal,
-		"costo_por_km": value.CostPerKMCOP, "costo_despacho": value.DispatchCostCOP, "estado": value.Status})
+		"costo_por_km": value.CostPerKMCOP, "costo_despacho": value.DispatchCostCOP, "estado": value.Status,
+	}
+	if value.Location != nil {
+		ubicacion := map[string]any{"lat": value.Location.Lat, "lon": value.Location.Lon}
+		if value.Location.AccuracyM != nil {
+			ubicacion["accuracy_m"] = *value.Location.AccuracyM
+		}
+		if value.Location.RecordedAt != nil {
+			ubicacion["recorded_at"] = value.Location.RecordedAt.UTC().Format(time.RFC3339Nano)
+		}
+		payloadMap["ubicacion"] = ubicacion
+	}
+	payload, err := json.Marshal(payloadMap)
 	if err != nil {
 		return nil, fmt.Errorf("encode enterprise vehicle: %w", err)
 	}
@@ -44,6 +57,22 @@ func (s *PostgresEnterpriseStore) UpsertVehicle(ctx context.Context, tenantID, a
 		return nil, err
 	}
 	return decodeEnterprise[entities.EnterpriseVehicle](raw, "enterprise vehicle")
+}
+func (s *PostgresEnterpriseStore) AssignDriverVehicle(ctx context.Context, tenantID, actorID, tenantUserID, driverID, vehicleID string) (*entities.EnterpriseDriverVehicleAssignment, error) {
+	raw, err := s.procedure(ctx, tenantID, `CALL business.prc_assign_enterprise_driver_vehicle($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6::jsonb)`,
+		tenantID, actorID, tenantUserID, driverID, vehicleID, nil)
+	if err != nil {
+		return nil, err
+	}
+	return decodeEnterprise[entities.EnterpriseDriverVehicleAssignment](raw, "enterprise driver vehicle assign")
+}
+func (s *PostgresEnterpriseStore) UnassignDriverVehicle(ctx context.Context, tenantID, actorID, tenantUserID, driverID string) (*entities.EnterpriseDriverVehicleAssignment, error) {
+	raw, err := s.procedure(ctx, tenantID, `CALL business.prc_unassign_enterprise_driver_vehicle($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::jsonb)`,
+		tenantID, actorID, tenantUserID, driverID, nil)
+	if err != nil {
+		return nil, err
+	}
+	return decodeEnterprise[entities.EnterpriseDriverVehicleAssignment](raw, "enterprise driver vehicle unassign")
 }
 func (s *PostgresEnterpriseStore) ListVehicles(ctx context.Context, tenantID, actorID, tenantUserID string, filter entities.EnterpriseVehicleFilter) (*entities.EnterprisePage[entities.EnterpriseVehicle], error) {
 	raw, err := s.function(ctx, tenantID, `SELECT business.fnc_list_enterprise_vehicles($1::uuid,$2::uuid,$3::uuid,$4,$5::integer,$6,$7::integer,$8::integer)`,
