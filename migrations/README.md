@@ -94,6 +94,24 @@ También expone `PUT/DELETE /enterprise/drivers/:id/vehicle` para asignar/desasi
 La `028` deja `started_at` en NULL al confirmar asignación (lo marca el conductor con
 `POST .../start`) y prioriza `en_curso` sobre `programado` cuando ya hay inicio real.
 
+Semántica post-028 (no revertir en confirm):
+- `service_execution.status = in_progress` = ejecución abierta (creada al confirmar).
+- `started_at IS NULL` → API `programado` / `asignado` → app muestra Iniciar.
+- `started_at IS NOT NULL` → API `en_curso` → app badge **En curso**.
+
+### Checklist release VPS (business)
+
+Tras deploy de `ms-vehitrack`, aplicar en orden si faltan (manual, no auto):
+
+```bash
+psql "$POSTGRES_DSN" -f migrations/026_driver_vehicle_unique_and_vehicle_location.sql
+psql "$POSTGRES_DSN" -f migrations/027_assignment_candidates_driver_vehicle.sql
+psql "$POSTGRES_DSN" -f migrations/028_driver_service_start_status.sql
+```
+
+Verificar: `SELECT to_regclass('business.vehicle_location');` y que
+`fnc_driver_me_services` / `prc_confirm_enterprise_assignment` existan.
+
 La `027` hace que `fnc_get_assignment_candidates` (y por tanto recommendations) use solo
 parejas activas de `business.driver_vehicle` en lugar del `CROSS JOIN` vehículo×conductor.
 
